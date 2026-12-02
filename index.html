@@ -170,6 +170,40 @@ tfoot td{font-weight:700;border-top:1px solid var(--line)}
 
 /* grafico */
 .chart{position:relative;height:190px;touch-action:pan-y}
+a.row{color:inherit;text-decoration:none}
+.spark{flex:none;display:block}
+.linkcard{display:flex;justify-content:space-between;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.linkcard b{display:block;font-weight:600}
+.linkcard .chev,.more{color:var(--accent);font-weight:600}
+.more{margin-top:12px;font-size:14.5px}
+.card.tap{cursor:pointer}
+.card.tap:active{transform:scale(.995)}
+.cardlink{font-size:14px;font-weight:600;color:var(--accent);text-decoration:none;white-space:nowrap}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:600;text-decoration:none;margin:4px 0 10px}
+.monthnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.monthnav h2{font-size:26px;text-align:center;flex:1}
+.monthnav .iconbtn{font-size:22px;line-height:1}
+.monthnav .iconbtn[disabled]{opacity:.35;cursor:default}
+.hero.compact{padding:14px 16px 10px}
+.hero.compact .big{font-size:clamp(38px,11vw,54px)}
+tr[data-act]{cursor:pointer}
+tr.sel td{background:var(--accent-soft)}
+details.wk{border-bottom:1px solid var(--line)}
+details.wk:last-child{border-bottom:0}
+details.wk summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0}
+details.wk summary::-webkit-details-marker{display:none}
+details.wk[open] summary{border-bottom:1px dashed var(--line)}
+details.wk .list{padding-left:10px}
+.units{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px 8px}
+.units-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.units-h b{font-family:var(--font-display);font-size:24px;color:var(--ink)}
+.units-row{display:flex;align-items:center;gap:10px;margin-top:6px}
+.units-row input[type=range]{flex:1;accent-color:var(--accent);height:32px;min-width:0}
+.ubtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:600;flex:none}
+.units-scale{position:relative;height:16px;margin:0 48px;font-size:11.5px;color:var(--muted)}
+.units-scale span{position:absolute;transform:translateX(-50%)}
+.cmp td b{font-weight:700}
+.cmp td:first-child,.cmp th:first-child{white-space:normal}
 .chart svg{display:block;width:100%;height:100%}
 .chart .tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:4px 8px;border-radius:8px;white-space:nowrap;transform:translateX(-50%);display:none}
 
@@ -250,7 +284,7 @@ form{display:flex;flex-direction:column;gap:12px}
     <a href="#movimenti" data-nav="movimenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Movimenti</a>
     <button class="add" type="button" data-act="add" aria-label="Aggiungi movimento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <a href="#servizi" data-nav="servizi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 20V10"/></svg>Servizi</a>
-    <a href="#provider" data-nav="provider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Provider</a>
+    <a href="#mesi" data-nav="mesi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Mesi</a>
   </div>
 </nav>
 
@@ -296,7 +330,7 @@ const S = {
   known:new Set(),          // bucket esistenti (anche appena scritti)
   entries:[],
   gotMov:false, gotCfg:false, stale:false,
-  ui:{view:"riepilogo", amb:"tutti", period:"tutto", movf:"tutti", q:"", limit:80, delArm:null}
+  ui:{view:"riepilogo", amb:"tutti", cs:"tutti", month:null, sid:null, period:"tutto", movf:"tutti", q:"", limit:80, delArm:null}
 };
 
 /* ------------------------------------------------------------------ utilità */
@@ -305,7 +339,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const fmtEur = new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"});
 function eur(v, sign){ if(v==null || !isFinite(v)) return "–"; const r = Math.round(v*100)/100; const s = fmtEur.format(r === 0 ? 0 : r); return sign && r>0 ? "+"+s : s; }
 function nE(v, sign){ if(v==null||!isFinite(v)) return "–"; const r=Math.round(v*100)/100; const s=(r===0?0:r).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2}); return sign&&r>0?"+"+s:s; }
-function pct(v, sign=true){ if(v==null || !isFinite(v)) return "–"; const s=(v*100).toLocaleString("it-IT",{minimumFractionDigits:1,maximumFractionDigits:1})+"%"; return sign && v>0 ? "+"+s : s; }
+function pct(v, sign=true){ if(v==null || !isFinite(v)) return "–"; v=Math.round(v*1000)/1000||0; const s=(v*100).toLocaleString("it-IT",{minimumFractionDigits:1,maximumFractionDigits:1})+"%"; return sign && v>0 ? "+"+s : s; }
 function dec(v){ return (v==null||!isFinite(v)) ? "–" : v.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function cls(v){ if(v==null||!isFinite(v)) return "zero"; const r=Math.round(v*100); return r>0?"pos":r<0?"neg":"zero"; }
 function num(v){ if(v==null||v==="") return null; const n = typeof v==="number" ? v : parseFloat(String(v).replace(/\s/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",",".")); return isFinite(n) ? n : null; }
@@ -417,7 +451,7 @@ function errMsg(e){
   return "Salvataggio non riuscito: controlla la connessione e riprova.";
 }
 function bucketItems(k){ return Object.assign({}, S.buckets.get(k)||{}); }
-function clean(e){ const o={}; for(const k of ["data","dal","tipo","prov","serv","sport","ev","merc","quota","stake","esito","imp","note","ts","ex"]) o[k]= e[k]===undefined||e[k]===""?null:e[k]; if(!o.ex) delete o.ex; return o; }
+function clean(e){ const o={}; for(const k of ["data","dal","tipo","prov","serv","sport","ev","merc","quota","stake","u","esito","imp","note","ts","ex"]) o[k]= e[k]===undefined||e[k]===""?null:e[k]; if(!o.ex) delete o.ex; return o; }
 
 async function putEntry(id, entry, oldBk){
   const k=entry.data.slice(0,7), body=clean(entry);
@@ -486,14 +520,28 @@ function startLocal(){
   else { S.config=normCfg(DEFAULT_CONFIG); S.buckets=new Map(); rebuild(); S.fresh=true; }
   S.gotMov=S.gotCfg=true; render();
 }
+async function saveFile(name, data, mime){
+  const blob = data instanceof Blob ? data : new Blob([data], {type:mime});
+  try{
+    if(typeof File==="function" && navigator.canShare){
+      const file=new File([blob], name, {type:mime});
+      if(navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:name}); return "shared"; }
+    }
+  }catch(e){ if(e && e.name==="AbortError") return "cancel"; }
+  await S.downloads.save({filename:name, data:blob}); return "saved";
+}
 function backupData(){ return {app:"bilancio-betting",v:1,exported:new Date().toISOString(),config:S.config||DEFAULT_CONFIG,items:allItems()}; }
 async function exportBackup(){
-  try{ await S.downloads.save({filename:"backup-bilancio-betting-"+today()+".json", data:JSON.stringify(backupData())}); S.lastBackup=Date.now(); S.dirty=false; persist(); S.dirty=false; render(); toast("Backup scaricato"); }
-  catch(e){ toast("Backup non riuscito."); }
+  try{
+    const r=await saveFile("backup-bilancio-betting-"+today()+".json", JSON.stringify(backupData()), "application/json");
+    if(r==="cancel") return;
+    S.lastBackup=Date.now(); persist(); S.dirty=false; render(); toast(r==="shared"?"Backup pronto: salvalo su File o mandalo a te stesso":"Backup scaricato");
+  }catch(e){ toast("Backup non riuscito: usa «Copia backup»."); }
 }
 function loadBackupText(txt){
   let d; try{ d=JSON.parse(String(txt).trim()); }catch(e){ toast("Il testo non è un backup valido."); return false; }
   if(!d || d.app!=="bilancio-betting" || !d.config || typeof d.items!=="object"){ toast("Questo non è un backup di Bilancio Betting."); return false; }
+  try{ if(S.entries.length) localStorage.setItem(KEY+":prima-import", JSON.stringify(Object.assign(backupData(),{saved:Date.now()}))); }catch(e){}
   applyData(d); S.fresh=false; S.seeded=false; S.lastBackup=Date.now(); persist(); S.dirty=false; render();
   toast("Backup caricato: "+Object.keys(d.items).length+" movimenti"); return true;
 }
@@ -529,9 +577,12 @@ function normCfg(c){
 }
 function route(first){
   const h=(location.hash||"").replace("#","");
-  const v=["riepilogo","movimenti","servizi","provider","altro"].includes(h)?h:"riepilogo";
+  let v="riepilogo";
+  if(["riepilogo","movimenti","servizi","provider","altro","mesi","storico"].includes(h)) v=h;
+  else if(h.indexOf("servizio-")===0){ v="servizio"; S.ui.sid=h.slice(9); }
   S.ui.view=v; S.ui.delArm=null;
-  document.querySelectorAll("[data-nav]").forEach(a=>a.setAttribute("aria-current", a.dataset.nav===v?"page":"false"));
+  const nk = v==="servizio"?"servizi":v;
+  document.querySelectorAll("[data-nav]").forEach(a=>a.setAttribute("aria-current", a.dataset.nav===nk?"page":"false"));
   if(first!==true) { render(); window.scrollTo(0,0); }
 }
 
@@ -541,8 +592,9 @@ function render(){
   renderBanners();
   if(!ready){ $("#view").innerHTML='<div class="loading">Carico i tuoi dati…</div>'; return; }
   const v=S.ui.view;
-  $("#view").innerHTML = v==="movimenti"?vMov() : v==="servizi"?vServ() : v==="provider"?vProv() : v==="altro"?vAltro() : vRie();
-  if(v==="riepilogo") drawChart();
+  $("#view").innerHTML = v==="movimenti"?vMov() : v==="servizi"?vServ() : v==="provider"?vProv() : v==="altro"?vAltro()
+    : v==="mesi"?vMesi() : v==="storico"?vStorico() : v==="servizio"?vServDet(S.ui.sid) : vRie();
+  afterRender();
 }
 function renderBanners(){
   let h="";
@@ -587,12 +639,7 @@ function vRie(){
   /* giocate aperte */
   const open=all.filter(isOpen);
   h+=`<section class="card"><div class="card-h"><h2>Giocate aperte</h2><span class="small muted">${open.length?open.length+" · "+eur(sum(open,e=>n0(e.stake)))+" in gioco":""}</span></div>`;
-  h+= open.length ? open.slice(0,8).map(e=>{
-      const pot=n0(e.stake)*(Math.max(n0(e.quota),1)-1);
-      return `<div class="open-bet"><div class="row-t">${esc(e.ev||"Scommessa")} <small>${esc(e.merc||"")}</small></div>
-      <div class="row-m">${esc([servName(e.serv),provName(e.prov)].filter(Boolean).join(" · "))} · @${dec(num(e.quota))} · stake ${eur(n0(e.stake))} · vincita possibile ${eur(pot,true)}</div>
-      <div class="acts"><button class="btn sm win" data-act="settle" data-id="${e.id}" data-v="Vinta">Vinta</button><button class="btn sm loss" data-act="settle" data-id="${e.id}" data-v="Persa">Persa</button><button class="btn sm" data-act="edit" data-id="${e.id}">Altro esito…</button></div></div>`;
-    }).join("") : `<p class="empty">Nessuna giocata aperta. Quando registri una scommessa «In attesa» la chiudi da qui con un tocco.</p>`;
+  h+= open.length ? open.slice(0,8).map(openBetHtml).join("") : `<p class="empty">Nessuna giocata aperta. Quando registri una scommessa «In attesa» la chiudi da qui con un tocco.</p>`;
   h+=`</section>`;
 
   /* volume */
@@ -615,28 +662,14 @@ function vRie(){
   <p class="note">ROI lordo = profitto scommesse ÷ giocato. ROI netto = (profitto + bonus − costi) ÷ giocato. I bilanci storici non entrano nel ROI perché non hanno volume.</p></section>`;
 
   /* grafico */
-  h+=`<section class="card"><div class="card-h"><h2>Andamento del bilancio</h2><span class="small muted">cumulato${u.amb!=="tutti"?" · "+esc(u.amb):""}</span></div><div class="chart" id="chart"></div></section>`;
+  const chartServ=c.servizi.filter(x=>all.some(e=>e.serv===x.id&&dNetto(e)!==0));
+  if(u.cs!=="tutti" && !chartServ.some(x=>x.id===u.cs)) u.cs="tutti";
+  h+=`<section class="card"><div class="card-h"><h2>Andamento del bilancio</h2><span class="small muted">cumulato</span></div>
+  <div class="chips" role="group" aria-label="Servizio del grafico">${chip("cs","tutti","Tutti",u.cs)}${chartServ.map(x=>chip("cs",x.id,x.nome,u.cs)).join("")}</div>
+  <div class="chart" id="chart"></div><p class="note">I bilanci storici entrano nel giorno in cui finisce il loro periodo.</p></section>`;
 
-  /* per sport */
-  const sports=new Map();
-  for(const e of all){ if(!(e.tipo==="Scommessa"||e.tipo==="Bilancio storico")) continue; const k=e.sport||"Vari sport"; if(!sports.has(k)) sports.set(k,[]); sports.get(k).push(e); }
-  const sp=[...sports.entries()].map(([k,l])=>{ const st=sum(l.filter(e=>e.tipo==="Bilancio storico"),e=>pl(e)||0); const p=perf(l.filter(isBet)); return {k,st,p,tot:st+p.pl}; }).sort((a,b)=>b.tot-a.tot);
-  h+=`<section class="card"><div class="card-h"><h2>Per sport</h2><span class="small muted">profitto scommesse, senza costi</span></div>`;
-  h+= sp.length ? `<div class="list">${sp.map(r=>{
-      const bits=[]; if(r.st) bits.push("storico "+eur(r.st,true)); if(r.p.n) bits.push(`registrato ${eur(r.p.pl,true)} su ${eur(r.p.puntato)} giocati · ROI ${pct(r.p.roi)}`);
-      return `<div class="row"><span class="row-main"><span class="row-t">${esc(r.k)}</span><span class="row-m wrapm">${esc(bits.join(" · "))||"&nbsp;"}</span></span><span class="row-s"><span class="amt ${cls(r.tot)}">${eur(r.tot,true)}</span></span></div>`; }).join("")}</div>` : `<p class="empty">Ancora nessuna scommessa o bilancio storico.</p>`;
-  h+=`</section>`;
-
-  /* mesi */
-  const months=new Map();
-  for(const e of all){ if(e.tipo==="Perdita pregressa") continue; const k=e.data.slice(0,7); if(!months.has(k)) months.set(k,[]); months.get(k).push(e); }
-  const ms=[...months.keys()].sort().reverse().slice(0,12);
-  h+=`<section class="card"><div class="card-h"><h2>Per mese</h2><span class="small muted">ultimi 12 mesi</span></div>`;
-  h+= ms.length ? `<div class="tbl-wrap"><table><thead><tr><th>Mese</th><th>Giocato €</th><th>Netto €</th><th>ROI</th></tr></thead><tbody>${
-    ms.map(k=>{ const l=months.get(k); const p=perf(l); const net=sum(l,dNetto); const st=sum(l.filter(e=>e.tipo==="Bilancio storico"),e=>pl(e)||0);
-      return `<tr><td>${esc(monthLabel(k))}${st?' <span class="pill acc">storico</span>':""}</td><td>${p.puntato?nE(p.puntato):"–"}</td><td class="${cls(net)}"><b>${nE(net,true)}</b></td><td class="${cls(p.roin)}">${pct(p.roin)}</td></tr>`; }).join("")
-  }</tbody></table></div><p class="note">I bilanci storici compaiono nel mese della loro data di fine periodo.</p>` : `<p class="empty">Nessun movimento ancora.</p>`;
-  h+=`</section>`;
+  /* andamento per servizio */
+  h+=servTrendCard(u.amb);
 
   /* liquidità (sempre tutto, non filtrata per ambito) */
   const E=S.entries;
@@ -646,7 +679,7 @@ function vRie(){
   const ver=pr.filter(x=>x.s.verified);
   const salVer=sum(ver,x=>x.s.saldo), dispVer=sum(ver,x=>x.s.saldo-x.g);
   const atteso=versato-prelevato+sum(E,e=>["Scommessa","Bonus","Bilancio storico"].includes(e.tipo)?(pl(e)||0):0);
-  h+=`<section class="card"><div class="card-h"><h2>Soldi sui conti</h2><span class="small muted">tutti i provider</span></div><dl class="kv">
+  h+=`<section class="card"><div class="card-h"><h2>Soldi sui conti</h2><a class="cardlink" href="#provider">Per conto ›</a></div><dl class="kv">
     <dt>Versato</dt><dd>${eur(versato)}</dd>
     <dt>Prelevato</dt><dd>${eur(prelevato)}</dd>
     <dt class="strong">Versato netto (soldi tuoi ancora dentro)</dt><dd>${eur(versato-prelevato)}</dd>
@@ -656,15 +689,8 @@ function vRie(){
     <dt>In gioco ora</dt><dd>${eur(inG)}</dd>
   </dl><p class="note">Saldo atteso = versato − prelevato + profitti di scommesse e bilanci storici + bonus (i costi dei servizi li paghi fuori dai conti). ${ver.length?`Conti verificati: ${ver.length} su ${pr.length}.`:"Nessun conto verificato: per ogni conto aggiungi un «Saldo verificato» con quanto vedi sul sito."} Se la somma dei saldi reali è molto diversa dal saldo atteso, manca qualche movimento.</p></section>`;
 
-  /* storico */
-  const preg=sum(E.filter(e=>e.tipo==="Perdita pregressa"),e=>n0(e.imp));
-  const nettoAll=sum(E,dNetto);
-  const rec = preg>0 ? Math.max(0,Math.min(1,nettoAll/preg)) : null;
-  h+=`<section class="card"><div class="card-h"><h2>Prima e dopo</h2><span class="small muted">${c.inizioSerio?"inizio serio "+dmy(c.inizioSerio):""}</span></div><dl class="kv">
-    <dt>Perdite pregresse</dt><dd class="${cls(-preg)}">${eur(-preg)}</dd>
-    <dt>Bilancio netto dall'inizio serio</dt><dd class="${cls(nettoAll)}">${eur(nettoAll,true)}</dd>
-    <dt class="strong">Bilancio complessivo</dt><dd class="${cls(nettoAll-preg)}">${eur(nettoAll-preg,true)}</dd>
-  </dl>${rec!=null?`<div class="bar" aria-hidden="true"><i style="width:${(rec*100).toFixed(1)}%"></i></div><p class="note">Perdite pregresse recuperate: ${pct(rec,false)}</p>`:`<p class="note">Registra le perdite di prima dell'inizio serio come «Perdita pregressa»: restano fuori da ROI e saldi.</p>`}</section>`;
+  /* rimando allo storico */
+  h+=`<a class="card linkcard" href="#storico"><span><b>Storico e perdite pregresse</b><span class="small muted">Perdite prima del ${c.inizioSerio?dmy(c.inizioSerio):"periodo"}, bilancio complessivo e bilanci storici</span></span><span class="chev" aria-hidden="true">›</span></a>`;
   return h;
 }
 
@@ -674,7 +700,7 @@ function entryRow(e){
   const ex = e.ex ? ' <span class="pill ex">esempio</span>' : "";
   if(isBet(e)){
     title=`${esc(e.ev||"Scommessa")} <small>${esc(e.merc||"")}</small>`;
-    meta=[servName(e.serv),provName(e.prov),e.quota?"@"+dec(num(e.quota)):"",eur(n0(e.stake))].filter(Boolean).map(esc).join(" · ");
+    meta=[servName(e.serv),provName(e.prov),e.quota?"@"+dec(num(e.quota)):"",eur(n0(e.stake))+(num(e.u)?" ("+fmtU(num(e.u))+" u)":"")].filter(Boolean).map(esc).join(" · ");
     const pc = isOpen(e)?"open" : e.esito==="Rimborsata"?"" : p>0?"win":p<0?"loss":"";
     side=`${isOpen(e)?`<span class="amt zero">${eur(n0(e.stake))}</span>`:`<span class="amt ${cls(p)}">${eur(p,true)}</span>`}<span class="pill ${pc}">${esc(isOpen(e)?"Aperta":e.esito)}</span>`;
   } else {
@@ -721,34 +747,25 @@ function servStats(s){
   return {P,st,tot,costiAll,bk,stakePct:(bk>0&&num(s.stake)!=null)?num(s.stake)/bk:null,first:bets[0],last:bets[bets.length-1]};
 }
 function vServ(){
-  const c=cfg();
+  const c=cfg(), cm=curMonth();
   let h=`<div class="card-h" style="margin:4px 0 10px"><h2>Servizi</h2><button class="btn sm pri" data-act="edit-serv" data-id="">+ Nuovo servizio</button></div>`;
   if(!c.servizi.length) h+=`<p class="empty">Nessun servizio. Un servizio è un tipster, un metodo o le tue giocate personali.</p>`;
   const order=s=>s.stato==="Chiuso"?2:s.stato==="In pausa"?1:0;
   for(const s of c.servizi.slice().sort((a,b)=>order(a)-order(b))){
-    const x=servStats(s);
-    h+=`<section class="card"><div class="ent-h"><div><h3>${esc(s.nome)}</h3><div class="pills"><span class="pill acc">${esc(s.ambito||"–")}</span><span class="pill ${s.stato==="Attivo"?"win":s.stato==="In pausa"?"open":""}">${esc(s.stato||"Attivo")}</span>${s.ex?'<span class="pill ex">esempio</span>':""}</div></div>
+    const x=servStats(s), l=S.entries.filter(e=>e.serv===s.id), M=monthsMap(l), mNow=M.get(cm);
+    h+=`<section class="card tap" data-act="go" data-v="servizio-${esc(s.id)}" tabindex="0" role="link" aria-label="Apri ${esc(s.nome)}"><div class="ent-h"><div><h3>${esc(s.nome)}</h3><div class="pills"><span class="pill acc">${esc(s.ambito||"–")}</span><span class="pill ${s.stato==="Attivo"?"win":s.stato==="In pausa"?"open":""}">${esc(s.stato||"Attivo")}</span>${isF1(s)?'<span class="pill">weekend F1</span>':""}${s.ex?'<span class="pill ex">esempio</span>':""}</div></div>
       <button class="btn sm" data-act="edit-serv" data-id="${esc(s.id)}">Modifica</button></div>
       <div class="ent-big ${cls(x.tot)}">${eur(x.tot,true)}</div><div class="small muted">bilancio netto${x.st?` · storico ${eur(x.st,true)}`:""}${x.costiAll?` · costi ${eur(-x.costiAll)}`:""}</div>
       <div class="grid-stats">
-        <div><span>Stake attuale</span><b>${eur(num(s.stake))}</b></div>
-        <div><span>Bankroll attuale</span><b>${eur(x.bk)}</b></div>
-        <div><span>Stake / bankroll</span><b>${pct(x.stakePct,false)}</b></div>
+        <div><span>Stake attuale (1 u)</span><b>${eur(num(s.stake))}</b></div>
+        <div><span>${esc(monthLong(cm))}</span><b class="${cls(mNow?mNow.netto:0)}">${eur(mNow?mNow.netto:0,true)}</b></div>
+        <div><span>ROI netto registro</span><b class="${cls(x.P.roin)}">${pct(x.P.roin)}</b></div>
+        <div><span>Giocate registrate</span><b>${x.P.n}</b></div>
         <div><span>In gioco ora</span><b>${eur(x.P.inGioco)}</b></div>
-        <div><span>Giocato</span><b>${eur(x.P.puntato)}</b></div>
-        <div><span>Profitto scommesse</span><b class="${cls(x.P.pl)}">${eur(x.P.pl,true)}</b></div>
-        <div><span>Costi totali</span><b class="${cls(-x.costiAll)}">${eur(-x.costiAll)}</b></div>
-        <div><span>ROI lordo</span><b class="${cls(x.P.roi)}">${pct(x.P.roi)}</b></div>
-        <div><span>ROI netto</span><b class="${cls(x.P.roin)}">${pct(x.P.roin)}</b></div>
-        <div><span>Giocate chiuse</span><b>${x.P.n}</b></div>
-        <div><span>% vinte</span><b>${pct(x.P.win,false)}</b></div>
-        <div><span>Quota media</span><b>${dec(x.P.quota)}</b></div>
-        <div><span>Prima giocata</span><b>${dmy(x.first)}</b></div>
-        <div><span>Ultima giocata</span><b>${dmy(x.last)}</b></div>
-        <div><span>Abbonamento</span><b>${num(s.costo)?eur(num(s.costo))+" "+esc((s.rinnovo||"").toLowerCase()):"–"}</b></div>
-      </div></section>`;
+        <div><span>Bilancio storico</span><b class="${cls(x.st)}">${x.st?eur(x.st,true):"–"}</b></div>
+      </div><div class="more">Vedi dettagli ›</div></section>`;
   }
-  h+=`<p class="note">Bankroll attuale = bankroll iniziale + bilancio netto del servizio. ROI calcolato solo sulle giocate registrate${c.inizioVolume?" dal "+dmy(c.inizioVolume):""}.</p>`;
+  h+=`<p class="note">Tocca un servizio per vedere mesi e giocate. ROI calcolato solo sulle giocate registrate${c.inizioVolume?" dal "+dmy(c.inizioVolume):""}.</p>`;
   return h;
 }
 
@@ -795,13 +812,18 @@ function vAltro(){
   const c=cfg();
   const hasEx=S.entries.some(e=>e.ex)||c.servizi.some(s=>s.ex);
   let h=`<h2 style="margin:4px 0 12px">Impostazioni e altro</h2>
+  <section class="card"><h3>Sezioni</h3><div class="list" style="margin-top:4px">
+    <a class="row" href="#provider"><span class="row-main"><span class="row-t">Conti e provider</span><span class="row-m">versato, prelevato, saldi verificati</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="row" href="#storico"><span class="row-main"><span class="row-t">Storico e perdite pregresse</span><span class="row-m">perdite pregresse e bilanci storici</span></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="row" href="#mesi"><span class="row-main"><span class="row-t">Mesi</span><span class="row-m">somma del mese per ogni servizio</span></span><span class="chev" aria-hidden="true">›</span></a>
+  </div></section>
   <section class="card"><h3>Date di riferimento</h3>
     <form id="f-dates" style="margin-top:10px">
       <div class="g2">
-        <label class="fld">Inizio attività seria<input type="date" id="d-serio" name="serio" value="${esc(c.inizioSerio||"")}"></label>
+        <label class="fld">Data di inizio<input type="date" id="d-serio" name="serio" value="${esc(c.inizioSerio||"")}"></label>
         <label class="fld">Inizio registro giocate<input type="date" id="d-vol" name="vol" value="${esc(c.inizioVolume||"")}"></label>
       </div>
-      <p class="hint">Dalla seconda data in poi registri ogni scommessa: volume e ROI si calcolano solo da lì. Prima usi «Bilancio storico».</p>
+      <p class="hint">Data di inizio: da quando conti il bilancio (prima ci sono le perdite pregresse). Inizio registro: da quando segni ogni scommessa, quindi volume, ROI e unità si calcolano da lì; prima usi «Bilancio storico».</p>
       <div><button class="btn pri" type="submit">Salva date</button></div>
     </form></section>
   <section class="card"><h3>Sport</h3>
@@ -812,8 +834,9 @@ function vAltro(){
     <p class="note" style="margin-top:6px">I dati sono salvati solo nel browser di questo dispositivo. Se cancelli i dati di navigazione o cambi telefono li perdi: scarica un backup ogni tanto e conservalo (per esempio mandandolo a te stesso). Ultimo backup: ${S.lastBackup?esc(new Date(S.lastBackup).toLocaleDateString("it-IT")):"mai"}.</p>
     <div class="inline" style="flex-wrap:wrap"><button class="btn pri" data-act="backup">Esporta backup</button><button class="btn" data-act="copy-backup">Copia backup</button></div>
     <div class="inline" style="flex-wrap:wrap"><button class="btn" data-act="import">Importa file di backup</button><button class="btn" data-act="paste-backup">Incolla backup</button></div>
-    <p class="hint" style="margin-top:8px">Se «Esporta backup» non scarica niente, usa «Copia backup» e incolla il testo in una chat con te stesso o nelle Note.</p>
-    <p class="hint" style="margin-top:8px">Importare un backup sostituisce i dati attuali con quelli del file.</p>
+    <p class="hint" style="margin-top:8px">Su iPhone «Esporta backup» apre la condivisione: scegli «Salva su File» o mandalo a te stesso su WhatsApp. Se non succede niente, usa «Copia backup» e incolla il testo in una chat con te stesso o nelle Note.</p>
+    <p class="hint" style="margin-top:8px">Importare un backup sostituisce i dati attuali con quelli del file. I dati di prima restano da parte: se ti sbagli puoi tornare indietro.</p>
+    ${(()=>{ try{ return localStorage.getItem(KEY+":prima-import")?`<div class="inline"><button class="btn danger" data-act="undo-import">Annulla l'ultimo import</button></div>`:""; }catch(e){ return ""; } })()}
   </section>`:""}
   <section class="card"><h3>Esporta</h3>
     <p class="note" style="margin-top:6px">Scarica tutti i movimenti, i servizi e i provider in un file Excel: ti serve come copia di sicurezza o per analisi più approfondite.</p>
@@ -821,25 +844,187 @@ function vAltro(){
   </section>`;
   if(hasEx) h+=`<section class="card"><h3>Dati di esempio</h3><p class="note" style="margin-top:6px">Toglie i movimenti e i servizi segnati come esempio. I provider e le date restano: modificali tu.</p><div style="margin-top:10px"><button class="btn danger" data-act="del-ex">Elimina dati di esempio</button></div></section>`;
   h+=`<section class="card howto"><h3 style="margin-bottom:8px">Come registrare</h3>
-    <p><b>Scommessa</b>: provider, servizio, sport, quota, stake ed esito. Se è ancora da giocare lasciala «In attesa» e la chiudi poi dal Riepilogo.</p>
+    <p><b>Scommessa</b>: provider, servizio, sport, quota, stake (anche in unità) ed esito. Se è ancora da giocare lasciala «In attesa» e la chiudi poi dal Riepilogo.</p>
     <p><b>Cash out/Manuale</b>: scrivi quanto è tornato sul conto, stake compreso. Va bene anche per vincite su exchange al netto della commissione e per le bancate (stake = responsabilità).</p>
     <p><b>Mezza vinta / Mezza persa</b>: per gli handicap asiatici con linee a quarti.</p>
     <p><b>Bilancio storico</b>: il risultato di un periodo senza le singole giocate, per sport o servizio. Entra nel bilancio, non nel ROI.</p>
     <p><b>Saldo verificato</b>: quanto vedi sul conto del bookmaker in quella data. Da lì in poi il saldo del conto si calcola da solo; puoi rifarlo quando vuoi per ricontrollare.</p>
     <p><b>Costo servizio</b>: abbonamenti e strumenti. Pesa sul bilancio del servizio, non sul conto del bookmaker.</p>
-    <p><b>Perdita pregressa</b>: quanto hai perso prima dell'inizio serio, anche come cifra unica.</p>
+    <p><b>Perdita pregressa</b>: quanto hai perso prima della data di inizio, anche come cifra unica. La trovi nella sezione Storico.</p>
+    <p><b>Stake in unità</b>: nel servizio imposta lo «Stake attuale» (il valore di 1 unità). Quando registri una giocata usi lo slider da 0,5 a 10 unità e lo stake in euro si calcola da solo.</p>
+    <p><b>Formula 1</b>: nel dettaglio di un servizio F1 le giocate sono raggruppate per weekend di gara. Scrivi il Gran Premio nel campo Evento.</p>
   </section>
   <p class="note">${S.mode==="local"?"I dati restano su questo dispositivo, nel browser con cui apri il file: non vengono inviati da nessuna parte.":"I dati sono salvati online nel tuo account e li vedi solo tu, anche se condividi il link della pagina."}</p>`;
   return h;
 }
 
+/* ------------------------------------------------------------------ periodi e mesi */
+const DAY=864e5, MONTH_DAYS=30.4375;
+function dayN(s){ const [y,m,d]=s.split("-").map(Number); return Math.round(Date.UTC(y,m-1,d)/DAY); }
+function isoN(n){ const d=new Date(n*DAY); return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate()); }
+function curMonth(){ return today().slice(0,7); }
+function addMonth(k,dd){ let [y,m]=k.split("-").map(Number); m+=dd; while(m<1){m+=12;y--;} while(m>12){m-=12;y++;} return y+"-"+pad(m); }
+function monthLong(k){ const [y,m]=k.split("-").map(Number); const t=new Date(y,m-1,1).toLocaleDateString("it-IT",{month:"long",year:"numeric"}); return t.charAt(0).toUpperCase()+t.slice(1); }
+function fmtU(u){ return (u==null||!isFinite(u))?"–":u.toLocaleString("it-IT",{maximumFractionDigits:2}); }
+function monthsMap(list){
+  const M=new Map(); const g=k=>{ if(!M.has(k)) M.set(k,{pl:0,costi:0,bonus:0,st:0,giocato:0,n:0,wins:0}); return M.get(k); };
+  for(const e of list){
+    if(e.tipo==="Bilancio storico") g(e.data.slice(0,7)).st+=pl(e)||0;
+    else if(isClosed(e)){ const o=g(e.data.slice(0,7)); o.pl+=pl(e); o.giocato+=n0(e.stake); o.n++; if(isWin(e)) o.wins++; }
+    else if(e.tipo==="Bonus") g(e.data.slice(0,7)).bonus+=n0(e.imp);
+    else if(e.tipo==="Costo servizio") g(e.data.slice(0,7)).costi+=n0(e.imp);
+  }
+  for(const o of M.values()){ o.netto=o.pl+o.bonus-o.costi+o.st; o.roin=o.giocato?(o.pl+o.bonus-o.costi)/o.giocato:null; }
+  return M;
+}
+function plUnits(list){ let u=0,n=0; for(const e of list){ if(isClosed(e)&&num(e.u)>0&&n0(e.stake)>0){ u+=pl(e)/(n0(e.stake)/num(e.u)); n++; } } return n?{u,n}:null; }
+function spark(vals){
+  const W=78,H=28,n=vals.length,cw=W/n,max=Math.max(1,...vals.map(Math.abs)),mid=H/2;
+  let o=`<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--line)"/>`;
+  vals.forEach((v,i)=>{ const h=Math.abs(v)/max*(mid-1.5); if(Math.abs(v)<0.005) return; o+=`<rect x="${(i*cw+1.5).toFixed(1)}" y="${(v>=0?mid-h:mid).toFixed(1)}" width="${(cw-3).toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" rx="1.5" fill="${v>=0?"var(--win)":"var(--loss)"}"/>`; });
+  return o+"</svg>";
+}
+function openBetHtml(e){
+  const pot=n0(e.stake)*(Math.max(n0(e.quota),1)-1);
+  return `<div class="open-bet"><div class="row-t">${esc(e.ev||"Scommessa")} <small>${esc(e.merc||"")}</small></div>
+      <div class="row-m">${esc([servName(e.serv),provName(e.prov)].filter(Boolean).join(" · "))} · @${dec(num(e.quota))} · stake ${eur(n0(e.stake))}${num(e.u)?" ("+fmtU(num(e.u))+" u)":""} · vincita possibile ${eur(pot,true)}</div>
+      <div class="acts"><button class="btn sm win" data-act="settle" data-id="${e.id}" data-v="Vinta">Vinta</button><button class="btn sm loss" data-act="settle" data-id="${e.id}" data-v="Persa">Persa</button><button class="btn sm" data-act="edit" data-id="${e.id}">Altro esito…</button></div></div>`;
+}
+function backBtn(href,label){ return `<a class="back" href="${href}"><span aria-hidden="true">‹</span> ${esc(label)}</a>`; }
+
+/* ------------------------------------------------------------------ andamento per servizio (riepilogo) */
+function servTrendCard(amb){
+  const c=cfg(), cm=curMonth(), last6=[0,1,2,3,4,5].map(i=>addMonth(cm,i-5));
+  const rows=c.servizi.filter(x=>amb==="tutti"||x.ambito===amb).map(x=>{
+    const l=S.entries.filter(e=>e.serv===x.id); if(!l.some(e=>dNetto(e)!==0||isOpen(e))) return null;
+    const M=monthsMap(l), P=perf(l.filter(e=>tracked(e)&&e.tipo!=="Bilancio storico"));
+    return {x,tot:sum(l,dNetto),mNow:(M.get(cm)||{netto:0}).netto,roi:P.roin,sp:last6.map(k=>(M.get(k)||{netto:0}).netto)};
+  }).filter(Boolean).sort((a,b)=>(a.x.stato==="Chiuso")-(b.x.stato==="Chiuso")||b.tot-a.tot);
+  let h=`<section class="card"><div class="card-h"><h2>Andamento per servizio</h2><a class="cardlink" href="#mesi">Per mese ›</a></div>`;
+  h+= rows.length ? `<div class="list">${rows.map(r=>`<a class="row" href="#servizio-${esc(r.x.id)}"><span class="row-main"><span class="row-t">${esc(r.x.nome)}${r.x.stato==="Chiuso"?' <small>chiuso</small>':""}</span><span class="row-m wrapm">${esc(monthLong(cm).split(" ")[0])} ${eur(r.mNow,true)} · ROI registro ${pct(r.roi)}</span></span>${spark(r.sp)}<span class="row-s"><span class="amt ${cls(r.tot)}">${eur(r.tot,true)}</span></span></a>`).join("")}</div>
+  <p class="note">Le barrette sono il netto degli ultimi 6 mesi. Tocca un servizio per il dettaglio.</p>` : `<p class="empty">Ancora nessun movimento collegato a un servizio.</p>`;
+  return h+`</section>`;
+}
+
+/* ------------------------------------------------------------------ vista Mesi */
+function vMesi(){
+  const c=cfg(), cm=curMonth();
+  const all=S.entries.filter(e=>e.tipo!=="Perdita pregressa");
+  const TOT=monthsMap(all), keys=[...TOT.keys()].filter(k=>k<=cm).sort();
+  const first=keys[0]||cm;
+  let k=S.ui.month||cm; if(k>cm) k=cm; if(k<first) k=first; S.ui.month=k;
+  const t=TOT.get(k)||{netto:0,giocato:0,n:0,wins:0,roin:null,pl:0,costi:0,bonus:0,st:0};
+  let h=`<div class="monthnav"><button class="iconbtn" data-act="mon" data-v="${addMonth(k,-1)}"${k>first?"":" disabled"} aria-label="Mese precedente">‹</button><h2>${esc(monthLong(k))}</h2><button class="iconbtn" data-act="mon" data-v="${addMonth(k,1)}"${k<cm?"":" disabled"} aria-label="Mese successivo">›</button></div>
+  <section class="hero compact" aria-label="Netto del mese"><div class="lab">Netto del mese</div><div class="big ${cls(t.netto)}">${eur(t.netto,true)}</div>
+    <div class="board"><div><span>Giocato</span><b>${eur(t.giocato)}</b></div><div><span>ROI netto</span><b class="${cls(t.roin)}">${pct(t.roin)}</b></div><div><span>Giocate</span><b>${t.n}</b></div></div></section>`;
+  const rows=[];
+  for(const x of c.servizi){ const o=monthsMap(S.entries.filter(e=>e.serv===x.id)).get(k); if(o) rows.push({x,o}); }
+  const noS=monthsMap(all.filter(e=>!e.serv)).get(k);
+  rows.sort((a,b)=>b.o.netto-a.o.netto);
+  h+=`<section class="card"><div class="card-h"><h2>Per servizio</h2><span class="small muted">somma del mese</span></div>`;
+  h+= rows.length||noS ? `<div class="list">${rows.map(({x,o})=>{
+      const bits=[]; if(o.giocato) bits.push(`profitto ${eur(o.pl,true)} su ${eur(o.giocato)} · ROI ${pct(o.roin)}`); if(o.st) bits.push(`bilancio storico ${eur(o.st,true)}`); if(o.costi) bits.push(`costi ${eur(-o.costi)}`); if(o.bonus) bits.push(`bonus ${eur(o.bonus)}`);
+      return `<a class="row" href="#servizio-${esc(x.id)}"><span class="row-main"><span class="row-t">${esc(x.nome)}</span><span class="row-m wrapm">${esc(bits.join(" · "))||"&nbsp;"}</span></span><span class="row-s"><span class="amt ${cls(o.netto)}">${eur(o.netto,true)}</span>${o.n?`<span class="pill">${o.n} giocate</span>`:""}</span></a>`; }).join("")}
+    ${noS?`<div class="row"><span class="row-main"><span class="row-t">Senza servizio</span><span class="row-m">bonus e movimenti non collegati</span></span><span class="row-s"><span class="amt ${cls(noS.netto)}">${eur(noS.netto,true)}</span></span></div>`:""}</div>` : `<p class="empty">Nessun movimento in questo mese.</p>`;
+  h+= t.st ? `<p class="note">I bilanci storici (senza le singole giocate) sono nel mese in cui finisce il loro periodo.</p>` : "";
+  h+=`</section>`;
+  const ks=keys.slice().reverse();
+  h+=`<section class="card"><div class="card-h"><h2>Tutti i mesi</h2><span class="small muted">tocca un mese</span></div>`;
+  h+= ks.length ? `<div class="tbl-wrap"><table><thead><tr><th>Mese</th><th>Netto €</th><th>Giocato €</th><th>ROI</th></tr></thead><tbody>${ks.map(m=>{ const o=TOT.get(m); return `<tr data-act="mon" data-v="${m}"${m===k?' class="sel"':""}><td>${esc(monthLong(m))}</td><td class="${cls(o.netto)}"><b>${nE(o.netto,true)}</b>${o.st?' <span class="pill acc">storico</span>':""}</td><td>${o.giocato?nE(o.giocato):"–"}</td><td class="${cls(o.roin)}">${pct(o.roin)}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="empty">Nessun movimento ancora.</p>`;
+  return h+`</section>`;
+}
+
+/* ------------------------------------------------------------------ dettaglio servizio */
+function isF1(x){ if(/(^|[^a-z0-9])f1([^a-z0-9]|$)|formula/i.test(x.nome)) return true; const b=S.entries.filter(e=>e.serv===x.id&&isBet(e)); return b.length>0 && b.filter(e=>/formula|(^|[^a-z0-9])f1([^a-z0-9]|$)/i.test(e.sport||"")).length*2>=b.length; }
+function weekendKey(d){ const x=pdate(d), dow=x.getDay(); const off = dow===0?0 : dow<=2 ? -dow : 7-dow; return iso(new Date(x.getFullYear(),x.getMonth(),x.getDate()+off)); }
+function weekendLabel(k){ const sun=pdate(k), fri=new Date(sun.getFullYear(),sun.getMonth(),sun.getDate()-2); const o={day:"numeric",month:"short"}; return (fri.getMonth()===sun.getMonth()?fri.getDate():fri.toLocaleDateString("it-IT",o))+"–"+sun.toLocaleDateString("it-IT",o)+" "+sun.getFullYear(); }
+function weekendsHtml(l){
+  const items=l.filter(e=>isBet(e)||(e.tipo==="Bilancio storico"&&(!e.dal||dayN(e.data)-dayN(e.dal)<=4)));
+  const G=new Map(); for(const e of items){ const k=weekendKey(e.data); if(!G.has(k)) G.set(k,[]); G.get(k).push(e); }
+  const ws=[...G.entries()].map(([k,es])=>{ const P=perf(es.filter(isBet)), st=sum(es.filter(e=>e.tipo==="Bilancio storico"),e=>pl(e)||0);
+    const names={}; for(const e of es){ const n=(e.ev||(e.tipo==="Bilancio storico"?e.note:"")||"").trim(); if(n) names[n]=(names[n]||0)+1; }
+    const gp=Object.keys(names).sort((a,b)=>names[b]-names[a])[0]||"";
+    return {k,es,P,st,tot:P.pl+st,gp}; }).sort((a,b)=>a.k<b.k?1:-1);
+  let h=`<section class="card"><div class="card-h"><h2>Per weekend di gara</h2><span class="small muted">venerdì–domenica</span></div>`;
+  if(!ws.length) return h+`<p class="empty">Ancora nessuna giocata F1 registrata. Le giocate vengono raggruppate da sole per weekend in base alla data; nel campo Evento scrivi il Gran Premio (es. «GP Abu Dhabi»).</p></section>`;
+  const tots=ws.map(w=>w.tot), best=ws.reduce((a,b)=>b.tot>a.tot?b:a), worst=ws.reduce((a,b)=>b.tot<a.tot?b:a);
+  h+=`<dl class="kv"><dt>Weekend</dt><dd>${ws.length}</dd><dt>Media per weekend</dt><dd class="${cls(sum(tots,v=>v)/ws.length)}">${eur(sum(tots,v=>v)/ws.length,true)}</dd><dt>Weekend positivi</dt><dd>${tots.filter(v=>v>0).length} su ${ws.length}</dd><dt>Migliore</dt><dd class="${cls(best.tot)}">${eur(best.tot,true)} · ${esc(best.gp||weekendLabel(best.k))}</dd><dt>Peggiore</dt><dd class="${cls(worst.tot)}">${eur(worst.tot,true)} · ${esc(worst.gp||weekendLabel(worst.k))}</dd></dl>`;
+  h+=`<div style="margin-top:6px">${ws.map(w=>`<details class="wk"><summary><span class="row-main"><span class="row-t">${esc(w.gp||"Weekend")}</span><span class="row-m wrapm">${esc(weekendLabel(w.k))} · ${w.P.n?`${w.P.n} ${w.P.n===1?"giocata":"giocate"} · ${eur(w.P.puntato)} · ROI ${pct(w.P.roi)}`:(w.st?"bilancio storico":"giocate aperte")}${w.P.aperte?` · ${w.P.aperte} aperte`:""}</span></span><span class="amt ${cls(w.tot)}">${eur(w.tot,true)}</span></summary><div class="list">${w.es.map(entryRow).join("")}</div></details>`).join("")}</div>`;
+  return h+`<p class="note">Tocca un weekend per vedere le giocate. Ogni weekend raccoglie le giocate da mercoledì a martedì intorno alla domenica di gara; il nome è quello scritto più spesso in Evento.</p></section>`;
+}
+function vServDet(id){
+  const x=serv(id);
+  if(!x) return backBtn("#servizi","Servizi")+`<p class="empty">Servizio non trovato.</p>`;
+  const c=cfg(), l=S.entries.filter(e=>e.serv===id), st=servStats(x);
+  const reg=l.filter(e=>tracked(e)&&e.tipo!=="Bilancio storico"), P=perf(reg), U=plUnits(reg);
+  const M=monthsMap(l);
+  const unit=num(x.stake);
+  let h=backBtn("#servizi","Servizi")+`<section class="hero" aria-label="${esc(x.nome)}">
+    <div class="lab">${esc(x.nome)} · ${esc(x.ambito||"")} · ${esc(x.stato||"Attivo")}</div>
+    <div class="big ${cls(st.tot)}">${eur(st.tot,true)}</div>
+    <div class="sub">bilancio netto${st.st?` · storico ${eur(st.st,true)}`:""}${st.costiAll?` · costi ${eur(-st.costiAll)}`:""}</div>
+    <div class="board"><div><span>ROI netto</span><b class="${cls(P.roin)}">${pct(P.roin)}</b></div><div><span>Giocato</span><b>${eur(P.puntato)}</b></div><div><span>${U?"Unità":"In gioco"}</span><b class="${U?cls(U.u):""}">${U?(U.u>0?"+":"")+fmtU(U.u)+" u":eur(P.inGioco)}</b></div></div>
+  </section>
+  <div class="chips"><button class="chip" data-act="edit-serv" data-id="${esc(id)}">Modifica servizio</button><button class="chip" data-act="add-serv" data-id="${esc(id)}">+ Giocata su ${esc(x.nome)}</button></div>`;
+  const open=l.filter(isOpen);
+  if(open.length) h+=`<section class="card"><div class="card-h"><h2>Giocate aperte</h2><span class="small muted">${open.length} · ${eur(sum(open,e=>n0(e.stake)))} in gioco</span></div>${open.map(openBetHtml).join("")}</section>`;
+  h+=`<section class="card"><div class="card-h"><h2>Registro giocate</h2><span class="small muted">${c.inizioVolume?"dal "+dmy(c.inizioVolume):"tutte"}</span></div><div class="tiles">
+    <div class="tile"><span>Giocate chiuse</span><b>${P.n}</b></div>
+    <div class="tile"><span>Profitto scommesse</span><b class="${cls(P.pl)}">${eur(P.pl,true)}</b></div>
+    <div class="tile"><span>ROI lordo</span><b class="${cls(P.roi)}">${pct(P.roi)}</b></div>
+    <div class="tile"><span>Profitto in unità</span><b class="${cls(U&&U.u)}">${U?(U.u>0?"+":"")+fmtU(U.u)+" u":"–"}</b></div>
+    <div class="tile"><span>% vinte</span><b>${pct(P.win,false)}</b></div>
+    <div class="tile"><span>Quota media</span><b>${dec(P.quota)}</b></div>
+    <div class="tile"><span>Stake medio</span><b>${eur(P.n?P.puntato/P.n:null)}</b></div>
+    <div class="tile"><span>Costi nel periodo</span><b class="${cls(-P.costi)}">${eur(-P.costi)}</b></div>
+    <div class="tile"><span>Netto nel periodo</span><b class="${cls(P.netto)}">${eur(P.netto,true)}</b></div>
+  </div></section>`;
+  h+=`<section class="card"><div class="card-h"><h2>Stake e bankroll</h2></div><dl class="kv">
+    <dt>Stake attuale (1 unità)</dt><dd>${eur(unit)}</dd>
+    <dt>Bankroll attuale</dt><dd>${eur(st.bk)}</dd>
+    <dt>Stake / bankroll</dt><dd>${pct(st.stakePct,false)}</dd>
+    <dt>Abbonamento</dt><dd>${num(x.costo)?eur(num(x.costo))+" "+esc((x.rinnovo||"").toLowerCase()):"–"}</dd>
+    <dt>Prima giocata</dt><dd>${dmy(st.first)}</dd><dt>Ultima giocata</dt><dd>${dmy(st.last)}</dd>
+  </dl>${x.note?`<p class="note">${esc(x.note)}</p>`:""}</section>`;
+  h+=`<section class="card"><div class="card-h"><h2>Andamento</h2><span class="small muted">cumulato</span></div><div class="chart" id="chart-s"></div></section>`;
+  const ks=[...M.keys()].sort().reverse();
+  if(ks.length) h+=`<section class="card"><div class="card-h"><h2>Per mese</h2><span class="small muted">tocca un mese</span></div><div class="tbl-wrap"><table><thead><tr><th>Mese</th><th>Netto €</th><th>Giocato €</th><th>ROI</th></tr></thead><tbody>${ks.map(k=>{ const o=M.get(k); return `<tr data-act="mon-go" data-v="${k}"><td>${esc(monthLong(k))}</td><td class="${cls(o.netto)}"><b>${nE(o.netto,true)}</b>${o.st?' <span class="pill acc">storico</span>':""}</td><td>${o.giocato?nE(o.giocato):"–"}</td><td class="${cls(o.roin)}">${pct(o.roin)}</td></tr>`; }).join("")}</tbody></table></div></section>`;
+  if(isF1(x)) h+=weekendsHtml(l);
+  const lastMov=l.slice(0,25);
+  h+=`<section class="card" style="padding-top:4px"><div class="card-h" style="margin-top:12px"><h2>Movimenti</h2><span class="small muted">${l.length} in totale</span></div>${lastMov.length?lastMov.map(entryRow).join(""):`<p class="empty">Nessun movimento per questo servizio.</p>`}${l.length>25?`<p class="note">Qui vedi gli ultimi 25: gli altri sono nella sezione Movimenti.</p>`:""}</section>`;
+  return h;
+}
+
+/* ------------------------------------------------------------------ vista Storico */
+function vStorico(){
+  const c=cfg(), E=S.entries;
+  const pregL=E.filter(e=>e.tipo==="Perdita pregressa"), preg=sum(pregL,e=>n0(e.imp));
+  const nettoAll=sum(E,dNetto), rec=preg>0?Math.max(0,Math.min(1,nettoAll/preg)):null;
+  let h=`<h2 style="margin:4px 0 12px">Storico</h2>
+  <section class="card"><div class="card-h"><h2>Perdite pregresse</h2><span class="small muted">${c.inizioSerio?"prima del "+dmy(c.inizioSerio):""}</span></div>
+    <div class="ent-big ${cls(-preg)}" style="margin-top:0">${eur(-preg)}</div>
+    ${pregL.length?`<div class="list">${pregL.map(entryRow).join("")}</div>`:`<p class="empty">Nessuna perdita pregressa registrata. Aggiungila con il «+», tipo «Perdita pregressa».</p>`}
+    <dl class="kv" style="margin-top:8px"><dt>Bilancio netto${c.inizioSerio?" dal "+dmy(c.inizioSerio):""}</dt><dd class="${cls(nettoAll)}">${eur(nettoAll,true)}</dd>
+    <dt class="strong">Bilancio complessivo</dt><dd class="${cls(nettoAll-preg)}">${eur(nettoAll-preg,true)}</dd></dl>
+    ${rec!=null?`<div class="bar" aria-hidden="true"><i style="width:${(rec*100).toFixed(1)}%"></i></div><p class="note">Perdite pregresse recuperate: ${pct(rec,false)}</p>`:""}
+    <p class="note">Le perdite pregresse restano fuori da ROI e saldi: contano solo nel bilancio complessivo.</p></section>`;
+  const stL=E.filter(e=>e.tipo==="Bilancio storico");
+  h+=`<section class="card" style="padding-top:4px"><div class="card-h" style="margin-top:12px"><h2>Bilanci storici registrati</h2><span class="small muted">tocca per modificare</span></div>${stL.length?stL.map(entryRow).join(""):`<p class="empty">Nessuno.</p>`}</section>`;
+  return h;
+}
+
+function afterRender(){
+  const v=S.ui.view;
+  if(v==="riepilogo"){ let l=byAmb(S.entries,S.ui.amb); if(S.ui.cs&&S.ui.cs!=="tutti") l=l.filter(e=>e.serv===S.ui.cs); drawChart("chart",l); }
+  else if(v==="servizio") drawChart("chart-s", S.entries.filter(e=>e.serv===S.ui.sid));
+}
+
 /* ------------------------------------------------------------------ grafico */
-function drawChart(){
-  const host=$("#chart"); if(!host) return;
-  const list=byAmb(S.entries,S.ui.amb).filter(e=>dNetto(e)!==0).slice().sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:(a.ts||0)-(b.ts||0));
-  const byDay=new Map(); let cum=0;
-  for(const e of list){ cum+=dNetto(e); byDay.set(e.data,cum); }
-  const pts=[...byDay.entries()].map(([d,v])=>({d,v,t:pdate(d).getTime()}));
+function drawChart(hostId, src){
+  const host=document.getElementById(hostId); if(!host) return;
+  const delta=new Map();
+  for(const e of src){ const v=dNetto(e); if(!v) continue; delta.set(e.data,(delta.get(e.data)||0)+v); }
+  let cum=0; const pts=[...delta.keys()].sort().map(d=>{ cum+=delta.get(d); return {d,v:cum,t:pdate(d).getTime()}; });
   if(pts.length<2){ host.style.height="auto"; host.innerHTML='<p class="empty">Il grafico compare dopo almeno due giorni con movimenti.</p>'; return; }
   const W=Math.max(280,host.clientWidth), H=190, L=58, R=14, T=14, B=24;
   const vals=pts.map(p=>p.v); let lo=Math.min(0,...vals), hi=Math.max(0,...vals);
@@ -856,10 +1041,10 @@ function drawChart(){
   s+=`<path d="${area}" fill="var(--accent)" opacity=".12"/><path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
   s+=`<text x="${L}" y="${H-6}" font-size="11.5" fill="var(--muted)">${dmy(pts[0].d)}</text><text x="${W-R}" y="${H-6}" font-size="11.5" fill="var(--muted)" text-anchor="end">${dmy(last.d)}</text>`;
   s+=`<circle cx="${X(last.t).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="4.5" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>`;
-  s+=`<line id="cg" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/><circle id="cd" r="4" fill="var(--ink)" visibility="hidden"/>`;
-  s+=`<rect x="${L}" y="0" width="${W-L-R}" height="${H}" fill="transparent" id="ch"/></svg><div class="tip" id="ct"></div>`;
+  s+=`<line class="cg" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/><circle class="cd" r="4" fill="var(--ink)" visibility="hidden"/>`;
+  s+=`<rect x="${L}" y="0" width="${W-L-R}" height="${H}" fill="transparent" class="ch"/></svg><div class="tip"></div>`;
   host.style.height=H+"px"; host.innerHTML=s;
-  const hit=$("#ch"), g=$("#cg"), dot=$("#cd"), tip=$("#ct");
+  const hit=host.querySelector(".ch"), g=host.querySelector(".cg"), dot=host.querySelector(".cd"), tip=host.querySelector(".tip");
   const move=ev=>{ const r=host.getBoundingClientRect(); const x=(ev.clientX-r.left)*(W/r.width); let best=pts[0],bd=1e18; for(const p of pts){ const d=Math.abs(X(p.t)-x); if(d<bd){bd=d;best=p;} }
     const px=X(best.t), py=Y(best.v); g.setAttribute("x1",px); g.setAttribute("x2",px); g.setAttribute("visibility","visible"); dot.setAttribute("cx",px); dot.setAttribute("cy",py); dot.setAttribute("visibility","visible");
     tip.style.display="block"; tip.textContent=dmy(best.d)+" · "+eur(best.v,true); const tx=Math.min(Math.max(px*r.width/W,60),r.width-60); tip.style.left=tx+"px"; };
@@ -885,10 +1070,11 @@ function closeSheet(){ const sh=$("#sheet"); sh.classList.remove("on"); sh.setAt
 function opts(list, cur, ph){
   return (ph!=null?`<option value="">${esc(ph)}</option>`:"")+list.map(o=>`<option value="${esc(o.v)}"${o.v===cur?" selected":""}>${esc(o.l)}</option>`).join("");
 }
-function entryForm(e){
+function entryForm(e, preset){
   const c=cfg(), isNew=!e;
   const last=lsGet("last")||{};
-  const d = e ? Object.assign({},e) : {tipo:last.tipo||"Scommessa", data:today(), prov:last.prov||"", serv:last.serv||"", sport:last.sport||"", esito:"In attesa"};
+  const d = e ? Object.assign({},e) : Object.assign({tipo:last.tipo||"Scommessa", data:today(), prov:last.prov||"", serv:last.serv||"", sport:last.sport||"", esito:"In attesa"}, preset||{});
+  if(isNew && d.serv && !preset?.sport){ const prevBet=S.entries.find(z=>z.serv===d.serv&&isBet(z)&&z.sport); if(prevBet) d.sport=prevBet.sport; }
   const provOpts=c.providers.map(p=>({v:p.id,l:p.nome}));
   if(d.prov && !prov(d.prov)) provOpts.push({v:d.prov,l:"Provider eliminato"});
   const servOpts=c.servizi.filter(s=>s.stato!=="Chiuso"||s.id===d.serv).map(s=>({v:s.id,l:s.nome+(s.stato==="Chiuso"?" (chiuso)":"")}));
@@ -897,7 +1083,7 @@ function entryForm(e){
   const impVal = d.imp==null ? "" : String(Math.abs(n0(d.imp))).replace(".",",");
   const v = x => x==null ? "" : String(x).replace(".",",");
   return `<div class="pn-h"><h2 id="sheet-title">${isNew?"Nuovo movimento":"Modifica movimento"}</h2><button class="iconbtn" data-act="close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <form id="f-entry" novalidate data-id="${e?esc(e.id):""}" data-bk="${e?esc(e.bk):""}">
+  <form id="f-entry" novalidate data-id="${e?esc(e.id):""}" data-bk="${e?esc(e.bk):""}" data-serv0="${e?esc(e.serv||""):""}" data-unit0="${e&&num(e.u)>0&&n0(e.stake)>0?n0(e.stake)/num(e.u):""}">
     <fieldset class="seg"><legend>Tipo</legend>${TIPI.map(t=>`<label><input type="radio" name="tipo" value="${esc(t)}"${t===d.tipo?" checked":""}><span>${esc(t)}</span></label>`).join("")}</fieldset>
     <div class="g2">
       <label class="fld" data-show="dal">Dal<input type="date" name="dal" value="${esc(d.dal||cfg().inizioSerio||"")}"></label>
@@ -914,7 +1100,12 @@ function entryForm(e){
         <label class="fld">Quota<input name="quota" inputmode="decimal" value="${esc(v(d.quota))}" placeholder="1,85" autocomplete="off"></label>
         <label class="fld">Stake (€)<input name="stake" inputmode="decimal" value="${esc(v(d.stake))}" placeholder="30" autocomplete="off"></label>
       </div>
-      <button type="button" class="linkbtn" id="use-stake" hidden></button>
+      <div class="units" id="units" hidden>
+        <div class="units-h"><span>Stake in unità</span><span><b id="u-lab">1 u</b> <span id="u-eur"></span></span></div>
+        <div class="units-row"><button type="button" class="ubtn" data-u="-1" aria-label="Mezza unità in meno">−</button><input type="range" id="u-range" min="0.5" max="10" step="0.5" value="1" aria-label="Stake in unità"><button type="button" class="ubtn" data-u="1" aria-label="Mezza unità in più">+</button></div>
+        <div class="units-scale" aria-hidden="true">${[0.5,2.5,5,7.5,10].map(v=>`<span style="left:${((v-0.5)/9.5*100).toFixed(2)}%">${String(v).replace(".",",")}</span>`).join("")}</div>
+      </div>
+      <p class="hint" id="units-hint" hidden>Imposta lo «Stake attuale» del servizio (il valore di 1 unità) per scegliere lo stake con lo slider.</p>
       <fieldset class="seg esiti"><legend>Esito</legend>${ESITI.map(t=>`<label><input type="radio" name="esito" value="${esc(t)}"${t===(d.esito||"In attesa")?" checked":""}><span>${esc(t)}</span></label>`).join("")}</fieldset>
     </div>
     <fieldset class="seg" data-show="segno"><legend>Risultato del periodo</legend>
@@ -954,9 +1145,13 @@ function applyForm(f){
   f.querySelector('[data-lab="sport"]').textContent="Sport"+(opt.sport?" (facoltativo)":"");
   f.querySelector('[data-lab="data"]').textContent = t==="Bilancio storico" ? "Al" : "Data";
   f.querySelector('[data-lab="imp"]').textContent = IMP_LABEL[t] || "Importo (€)";
-  /* stake del servizio */
-  const s=serv(x.serv), b=f.querySelector("#use-stake");
-  if(t==="Scommessa" && s && num(s.stake)!=null && x.stake!==num(s.stake)){ b.hidden=false; b.textContent="Usa lo stake del servizio: "+eur(num(s.stake)); b.dataset.v=num(s.stake); } else b.hidden=true;
+  /* stake in unità */
+  const U=unitOf(f), box=f.querySelector("#units"), hint=f.querySelector("#units-hint");
+  if(t!=="Scommessa"){ box.hidden=true; hint.hidden=true; }
+  else if(!U){ box.hidden=true; hint.hidden=!x.serv; }
+  else { box.hidden=false; hint.hidden=true; const u=x.stake>0?x.stake/U:null; const r=f.querySelector("#u-range");
+    if(u!=null && document.activeElement!==r) r.value=String(Math.min(10,Math.max(0.5,Math.round(u*2)/2)));
+    f.querySelector("#u-lab").textContent=u!=null?fmtU(Math.round(u*100)/100)+" u":"– u"; f.querySelector("#u-eur").textContent="· 1 u = "+eur(U); }
   /* anteprima */
   const e=toEntry(x), p=pl(e), pv=f.querySelector("#f-prev");
   if(t==="Scommessa"){
@@ -965,6 +1160,7 @@ function applyForm(f){
   } else if(t==="Bilancio storico" && x.imp!=null){ pv.innerHTML=`<span class="${cls(p)}">${eur(p,true)}</span>`; }
   else pv.innerHTML="";
 }
+function unitOf(f){ const sv=f.elements.serv?f.elements.serv.value:""; if(sv && sv===f.dataset.serv0 && +f.dataset.unit0>0) return +f.dataset.unit0; const s=serv(sv); return s&&num(s.stake)>0?num(s.stake):null; }
 function toEntry(x){
   const t=x.tipo, e={data:x.data, tipo:t, note:x.note||null};
   if(["Scommessa","Versamento","Prelievo","Bonus","Saldo verificato","Perdita pregressa"].includes(t)) e.prov=x.prov||null;
@@ -994,23 +1190,27 @@ function validate(x){
   else if(!(x.imp>0)) return "Inserisci un importo maggiore di zero.";
   return "";
 }
-function openEntry(id){
+function sportOf(sid){ const b=S.entries.find(z=>z.serv===sid&&isBet(z)&&z.sport); return b?b.sport:""; }
+function openEntry(id, preset){
   const e = id ? S.entries.find(x=>x.id===id) : null;
   if(id && !e) return;
-  openSheet(entryForm(e), pn=>{
+  openSheet(entryForm(e, preset), pn=>{
     const f=pn.querySelector("#f-entry");
     applyForm(f);
+    const setUnits=u=>{ const U=unitOf(f); if(!U) return; u=Math.min(10,Math.max(0.5,u)); f.querySelector("#u-range").value=String(u); f.elements.stake.value=String(Math.round(u*U*100)/100).replace(".",","); applyForm(f); };
+    if(!e && unitOf(f) && !f.elements.stake.value && f.querySelector('input[name="tipo"]:checked')?.value==="Scommessa") setUnits(1);
     f.addEventListener("change", ev=>{
-      if(ev.target.name==="serv"){ const s=serv(ev.target.value); if(s && num(s.stake)!=null && !f.elements.stake.value) f.elements.stake.value=String(num(s.stake)).replace(".",","); }
+      if(ev.target.name==="serv"){ const sp=sportOf(ev.target.value); if(sp && [...f.elements.sport.options].some(o=>o.value===sp)) f.elements.sport.value=sp; f.elements.stake.value=""; if(unitOf(f)) setUnits(1); }
       applyForm(f);
     });
-    f.addEventListener("input", ()=>applyForm(f));
-    pn.querySelector("#use-stake").addEventListener("click", ev=>{ f.elements.stake.value=String(ev.currentTarget.dataset.v).replace(".",","); applyForm(f); });
+    f.addEventListener("input", ev=>{ if(ev.target.id==="u-range"){ setUnits(+ev.target.value); return; } applyForm(f); });
+    pn.querySelectorAll(".ubtn").forEach(b=>b.addEventListener("click",()=>{ const U=unitOf(f); if(!U) return; const cur=num(f.elements.stake.value)>0?num(f.elements.stake.value)/U:1; setUnits(Math.round(cur*2)/2+(+b.dataset.u)*0.5); }));
     f.addEventListener("submit", async ev=>{
       ev.preventDefault();
       const x=formVals(f), msg=validate(x), errEl=f.querySelector("#f-err");
       errEl.textContent=msg; if(msg) return;
       const ent=toEntry(x);
+      const Uf=unitOf(f); if(ent.tipo==="Scommessa"){ ent.u = Uf && ent.stake>0 ? Math.round(ent.stake/Uf*100)/100 : null; }
       const editId=f.dataset.id, oldBk=f.dataset.bk||null;
       const prev=editId?S.entries.find(z=>z.id===editId):null;
       ent.ts = prev&&prev.ts ? prev.ts : Date.now();
@@ -1039,7 +1239,7 @@ function servForm(s){
     <label class="fld">Nome<input name="nome" value="${esc(s.nome||"")}" placeholder="es. Tipster Calcio" required autocomplete="off"></label>
     <fieldset class="seg"><legend>Ambito</legend>${AMBITI.map(a=>`<label><input type="radio" name="ambito" value="${a}"${a===s.ambito?" checked":""}><span>${a}</span></label>`).join("")}</fieldset>
     <div class="g2">
-      <label class="fld">Stake attuale (€)<input name="stake" inputmode="decimal" value="${esc(v(s.stake))}" placeholder="30"></label>
+      <label class="fld">Stake attuale = 1 unità (€)<input name="stake" inputmode="decimal" value="${esc(v(s.stake))}" placeholder="30"></label>
       <label class="fld">Bankroll iniziale (€)<input name="bankroll" inputmode="decimal" value="${esc(v(s.bankroll))}" placeholder="facoltativo"></label>
       <label class="fld">Costo abbonamento (€)<input name="costo" inputmode="decimal" value="${esc(v(s.costo))}" placeholder="0"></label>
       <label class="fld">Rinnovo<select name="rinnovo">${opts(RINNOVI.map(r=>({v:r,l:r})),s.rinnovo)}</select></label>
@@ -1131,21 +1331,21 @@ async function exportXlsx(btn){
   try{
     const X=await loadXLSX();
     const d=s=>s?pdate(s):null, r2=v=>v==null?null:Math.round(v*100)/100;
-    const mov=[["Data","Dal","Tipo","Provider","Servizio","Ambito","Sport","Evento","Mercato","Quota","Stake €","Esito","Importo €","Profitto/Perdita €","Note"]];
-    for(const e of S.entries.slice().reverse()) mov.push([d(e.data),d(e.dal),e.tipo,provName(e.prov),servName(e.serv),ambitoOf(e),e.sport||"",e.ev||"",e.merc||"",num(e.quota),num(e.stake),e.esito||"",num(e.imp),r2(pl(e)),e.note||""]);
+    const mov=[["Data","Dal","Tipo","Provider","Servizio","Ambito","Sport","Evento","Mercato","Quota","Stake €","Unità","Esito","Importo €","Profitto/Perdita €","Note"]];
+    for(const e of S.entries.slice().reverse()) mov.push([d(e.data),d(e.dal),e.tipo,provName(e.prov),servName(e.serv),ambitoOf(e),e.sport||"",e.ev||"",e.merc||"",num(e.quota),num(e.stake),num(e.u),e.esito||"",num(e.imp),r2(pl(e)),e.note||""]);
     const sv=[["Servizio","Ambito","Stato","Stake attuale €","Bankroll attuale €","Bilancio netto €","di cui storico €","Giocato €","Profitto scommesse €","Costi €","ROI lordo","ROI netto","Giocate chiuse","% vinte","Quota media"]];
     for(const s of cfg().servizi){ const x=servStats(s); sv.push([s.nome,s.ambito,s.stato,num(s.stake),r2(x.bk),r2(x.tot),r2(x.st),r2(x.P.puntato),r2(x.P.pl),r2(-x.costiAll),x.P.roi,x.P.roin,x.P.n,x.P.win,x.P.quota]); }
     const pv=[["Provider","Tipo","Versato €","Prelevato €","Saldo verificato €","Data verifica","Profitto scommesse €","Bonus €","Saldo €","In gioco €","Disponibile €","Giocato €","ROI"]];
     for(const p of cfg().providers){ const x=provStats(p); pv.push([p.nome,p.tipo,r2(x.vers),r2(x.prel),x.cp?r2(n0(x.cp.imp)):null,x.cp?d(x.cp.data):null,r2(x.P.pl),r2(x.bonus),x.verified?r2(x.saldo):null,r2(x.P.inGioco),x.verified?r2(x.disp):null,r2(x.P.puntato),x.P.roi]); }
     const wb=X.utils.book_new();
-    const ws1=X.utils.aoa_to_sheet(mov,{cellDates:true}); ws1["!cols"]=[{wch:11},{wch:11},{wch:16},{wch:16},{wch:16},{wch:13},{wch:14},{wch:26},{wch:20},{wch:7},{wch:9},{wch:16},{wch:10},{wch:12},{wch:30}];
+    const ws1=X.utils.aoa_to_sheet(mov,{cellDates:true}); ws1["!cols"]=[{wch:11},{wch:11},{wch:16},{wch:16},{wch:16},{wch:13},{wch:14},{wch:26},{wch:20},{wch:7},{wch:9},{wch:7},{wch:16},{wch:10},{wch:12},{wch:30}];
     for(let i=1;i<mov.length;i++){ for(const c of ["A","B"]){ const cell=ws1[c+(i+1)]; if(cell && cell.t==="d") cell.z="dd/mm/yyyy"; } }
     X.utils.book_append_sheet(wb, ws1, "Movimenti");
     X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(sv), "Servizi");
     X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(pv), "Provider");
     const buf=X.write(wb,{bookType:"xlsx",type:"array",cellDates:true});
-    await S.downloads.save({filename:"bilancio-betting-"+today()+".xlsx", data:new Blob([buf])});
-    toast("File pronto");
+    const r=await saveFile("bilancio-betting-"+today()+".xlsx", new Blob([buf]), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    if(r!=="cancel") toast("File pronto");
   }catch(err){
     if(err && err.code==="declined"){} else if(err && err.code==="rate_limited") toast("C'è già una richiesta di download aperta.");
     else toast(err&&err.message==="load"?"Non riesco a caricare il generatore Excel: controlla la connessione.":"Esportazione non riuscita.");
@@ -1161,6 +1361,12 @@ document.addEventListener("click", ev=>{
   else if(a==="edit") openEntry(t.dataset.id);
   else if(a==="settle") settle(t.dataset.id, t.dataset.v);
   else if(a==="amb"){ S.ui.amb=t.dataset.v; render(); }
+  else if(a==="cs"){ S.ui.cs=t.dataset.v; render(); }
+  else if(a==="go"){ location.hash=t.dataset.v; }
+  else if(a==="mon"){ S.ui.month=t.dataset.v; render(); }
+  else if(a==="mon-go"){ S.ui.month=t.dataset.v; location.hash="mesi"; }
+  else if(a==="add-serv"){ openEntry(null,{tipo:"Scommessa",serv:t.dataset.id}); }
+  else if(a==="undo-import"){ try{ const d=JSON.parse(localStorage.getItem(KEY+":prima-import")); if(d&&d.config){ applyData(d); persist(); localStorage.removeItem(KEY+":prima-import"); render(); toast("Ripristinati i dati di prima dell'import"); } }catch(e){ toast("Non riesco a ripristinare."); } }
   else if(a==="period"){ S.ui.period=t.dataset.v; render(); }
   else if(a==="movf"){ S.ui.movf=t.dataset.v; S.ui.limit=80; render(); }
   else if(a==="more"){ S.ui.limit+=120; render(); }
@@ -1207,8 +1413,9 @@ document.addEventListener("submit", ev=>{
   }
 });
 document.addEventListener("change", ev=>{ if(ev.target.id==="imp-file" && ev.target.files && ev.target.files[0]){ importBackup(ev.target.files[0]); ev.target.value=""; } });
-document.addEventListener("keydown", ev=>{ if(ev.key==="Escape" && $("#sheet").classList.contains("on")) closeSheet(); });
-let rz; window.addEventListener("resize", ()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(S.ui.view==="riepilogo") drawChart(); },150); });
+document.addEventListener("keydown", ev=>{ if(ev.key==="Escape" && $("#sheet").classList.contains("on")) closeSheet();
+  if((ev.key==="Enter"||ev.key===" ") && ev.target.matches && ev.target.matches('[data-act="go"]')){ ev.preventDefault(); location.hash=ev.target.dataset.v; } });
+let rz; window.addEventListener("resize", ()=>{ clearTimeout(rz); rz=setTimeout(afterRender,150); });
 
 start();
 })();
